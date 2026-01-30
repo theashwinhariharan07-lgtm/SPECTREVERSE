@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SpectreVerse</title>
+<meta charset="UTF-8">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:black;color:white;overflow:hidden}
+
+/* ================= LOADER ================= */
+#loader{
+ position:fixed; inset:0;
+ background:black;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ z-index:9999;
+}
+.loader-box{text-align:center}
+.loader-box h1{
+ color:cyan;
+ text-shadow:0 0 30px cyan;
+ letter-spacing:4px;
+ margin-bottom:20px;
+}
+.bar{
+ width:320px;height:14px;
+ border:1px solid cyan;
+ overflow:hidden;
+}
+.bar-fill{
+ height:100%;
+ width:0%;
+ background:cyan;
+ animation:load 3s forwards;
+}
+@keyframes load{to{width:100%}}
+
+/* ================= UI ================= */
+nav{
+ padding:15px 40px;
+ border-bottom:2px solid cyan;
+}
+nav h1{color:cyan;letter-spacing:4px}
+
+section{display:none;height:100vh;padding:60px;overflow-y:auto}
+#home{display:block}
+
+.btn{
+ margin-top:30px;
+ padding:18px 60px;
+ background:cyan;
+ border:none;
+ font-size:20px;
+ cursor:pointer;
+ box-shadow:0 0 30px cyan;
+}
+
+/* ================= CONTENT ================= */
+.block{
+ margin-top:40px;
+ max-width:900px;
+}
+.block h2{
+ color:cyan;
+ margin-bottom:10px;
+}
+.block p{
+ color:#ccc;
+ font-size:18px;
+ line-height:1.6;
+}
+
+/* ================= MENU ================= */
+#menu{text-align:center}
+.card{
+ display:inline-block;
+ padding:35px;
+ margin:30px;
+ border:2px solid cyan;
+ cursor:pointer;
+ font-size:24px;
+}
+.card:hover{box-shadow:0 0 30px cyan}
+
+canvas{
+ background:#111;
+ display:block;
+ margin:auto;
+}
+
+.back{
+ position:fixed;
+ top:15px;
+ right:20px;
+ padding:10px 30px;
+ background:red;
+ border:none;
+ color:white;
+ cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+ <div class="loader-box">
+  <h1>Initializing SpectreVerse</h1>
+  <div class="bar"><div class="bar-fill"></div></div>
+ </div>
+</div>
+
+<nav><h1>SPECTREVERSE</h1></nav>
+
+<!-- ================= HOME PAGE ================= -->
+<section id="home">
+
+<h1 style="font-size:70px;color:cyan">Welcome to SpectreVerse</h1>
+
+<p style="font-size:22px;color:#aaa;margin-top:15px">
+SpectreVerse is a next-generation browser gaming universe where speed,
+combat and survival collide in real time.
+</p>
+
+<button class="btn" onclick="openMenu()">CONTINUE INTO GAMES</button>
+
+<div class="block">
+<h2>🔥 About SpectreVerse</h2>
+<p>
+SpectreVerse is designed for hardcore gamers who want instant access to
+fast-paced games without downloads.
+All games run directly in your browser using modern HTML5 and JavaScript
+game engines.
+</p>
+</div>
+
+<div class="block">
+<h2>🎮 Available Game Modes</h2>
+<p>
+• High-speed driving simulation  
+<br>• Arcade shooting survival mode  
+<br>• Keyboard-controlled real-time combat  
+<br>• Optimized for PC browsers  
+</p>
+</div>
+
+<div class="block">
+<h2>📰 Latest Gaming News</h2>
+<p>
+🔥 GTA VI officially announced with Vice City return.<br>
+⚔ Assassin’s Creed Shadows introduces dual protagonists.<br>
+🚗 Forza Motorsport receives realistic tire physics update.<br>
+🎮 Unreal Engine 5.4 improves browser rendering performance.
+</p>
+</div>
+
+<div class="block">
+<h2>⚙ System Requirements</h2>
+<p>
+✔ Chrome / Edge / Firefox<br>
+✔ Keyboard support (W A S D + Space)<br>
+✔ Hardware acceleration enabled<br>
+✔ No installation required
+</p>
+</div>
+
+</section>
+
+<!-- ================= GAME MENU ================= -->
+<section id="menu">
+<h1 style="font-size:50px;color:cyan">Select Your Game</h1>
+
+<div class="card" onclick="startDriving()">🚗 Driving Game</div>
+<div class="card" onclick="startShooting()">🔫 Shooting Game</div>
+</section>
+
+<!-- ================= DRIVING GAME ================= -->
+<section id="driving">
+<button class="back" onclick="reload()">BACK</button>
+<canvas id="driveCanvas" width="900" height="500"></canvas>
+</section>
+
+<!-- ================= SHOOTING GAME ================= -->
+<section id="shooting">
+<button class="back" onclick="reload()">BACK</button>
+<canvas id="shootCanvas"></canvas>
+</section>
+
+<script>
+/* ===== LOADER ===== */
+setTimeout(()=>{loader.style.display="none"},3200);
+
+function openMenu(){
+ home.style.display="none";
+ menu.style.display="block";
+}
+function reload(){location.reload();}
+
+/* ================= DRIVING GAME ================= */
+function startDriving(){
+ menu.style.display="none";
+ driving.style.display="block";
+
+ const c=document.getElementById("driveCanvas");
+ const ctx=c.getContext("2d");
+
+ let car={x:450,y:350,w:40,h:70,speed:0,angle:0};
+ const keys={};
+
+ document.onkeydown=e=>keys[e.key.toLowerCase()]=true;
+ document.onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
+ function loop(){
+  ctx.clearRect(0,0,c.width,c.height);
+
+  if(keys["w"]) car.speed+=0.25;
+  if(keys["s"]) car.speed-=0.25;
+  car.speed*=0.96;
+
+  if(keys["a"]) car.angle-=0.05;
+  if(keys["d"]) car.angle+=0.05;
+
+  car.x+=Math.sin(car.angle)*car.speed;
+  car.y-=Math.cos(car.angle)*car.speed;
+
+  ctx.save();
+  ctx.translate(car.x,car.y);
+  ctx.rotate(car.angle);
+  ctx.fillStyle="red";
+  ctx.fillRect(-car.w/2,-car.h/2,car.w,car.h);
+  ctx.restore();
+
+  ctx.fillStyle="white";
+  ctx.fillText("WASD to drive",20,30);
+
+  requestAnimationFrame(loop);
+ }
+ loop();
+}
+
+/* ================= SHOOTING GAME ================= */
+function startShooting(){
+ menu.style.display="none";
+ shooting.style.display="block";
+
+ const canvas=document.getElementById("shootCanvas");
+ const ctx=canvas.getContext("2d");
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+
+ let keys={},bullets=[],enemies=[],score=0,over=false;
+ const player={x:canvas.width/2,y:canvas.height/2,size:25,speed:5};
+
+ document.onkeydown=e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.code==="Space"&&!over)
+   bullets.push({x:player.x,y:player.y,speed:10});
+ };
+ document.onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
+ setInterval(()=>{
+  const s=Math.floor(Math.random()*4);
+  let x,y;
+  if(s==0){x=0;y=Math.random()*canvas.height}
+  if(s==1){x=canvas.width;y=Math.random()*canvas.height}
+  if(s==2){x=Math.random()*canvas.width;y=0}
+  if(s==3){x=Math.random()*canvas.width;y=canvas.height}
+  enemies.push({x,y,size:30,speed:2});
+ },1000);
+
+ function loop(){
+  if(over) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(keys["w"])player.y-=player.speed;
+  if(keys["s"])player.y+=player.speed;
+  if(keys["a"])player.x-=player.speed;
+  if(keys["d"])player.x+=player.speed;
+
+  bullets.forEach((b,i)=>{
+   b.y-=b.speed;
+   ctx.fillStyle="yellow";
+   ctx.fillRect(b.x-3,b.y-10,6,10);
+   if(b.y<0)bullets.splice(i,1);
+  });
+
+  enemies.forEach((e,ei)=>{
+   const dx=player.x-e.x,dy=player.y-e.y;
+   const d=Math.hypot(dx,dy);
+   e.x+=dx/d*e.speed;
+   e.y+=dy/d*e.speed;
+
+   ctx.fillStyle="red";
+   ctx.beginPath();
+   ctx.arc(e.x,e.y,e.size,0,Math.PI*2);
+   ctx.fill();
+
+   if(d<30) over=true;
+
+   bullets.forEach((b,bi)=>{
+    if(Math.abs(b.x-e.x)<20&&Math.abs(b.y-e.y)<20){
+     enemies.splice(ei,1);
+     bullets.splice(bi,1);
+     score++;
+    }
+   });
+  });
+
+  ctx.fillStyle="cyan";
+  ctx.beginPath();
+  ctx.arc(player.x,player.y,player.size,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="white";
+  ctx.font="22px Arial";
+  ctx.fillText("Score: "+score,20,40);
+
+  if(over){
+   ctx.font="60px Arial";
+   ctx.fillText("GAME OVER",canvas.width/2-180,canvas.height/2);
+   return;
+  }
+
+  requestAnimationFrame(loop);
+ }
+ loop();
+}
+</script>
+
+</body>
+</html>
